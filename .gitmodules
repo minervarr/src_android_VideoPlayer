@@ -1,0 +1,3 @@
+[submodule "src_VideoPlayer"]
+	path = src_VideoPlayer
+	url = https://github.com/minervarr/src_VideoPlayer.git

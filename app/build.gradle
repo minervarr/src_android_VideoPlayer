@@ -24,7 +24,7 @@ android {
 
         externalNativeBuild {
             cmake {
-                // core/CMakeLists.txt gates its desktop test executables on
+                // src_VideoPlayer/CMakeLists.txt may gate host-only executables on
                 // CMAKE_BUILD_TYPE=Debug. Those are host binaries with no
                 // place in an APK, so the native side is Release regardless
                 // of the Gradle variant.
@@ -46,7 +46,7 @@ android {
     // service activity_bridge.cc offers (HDR colour mode, content:// reads,
     // the soft keyboard) quietly becomes a no-op.
     sourceSets {
-        main.java.srcDirs += '../../../src_VkCanvasLbLaw/app_shell/platform/android/java'
+        main.java.srcDirs += '../../src_VkCanvasLbLaw/app_shell/platform/android/java'
     }
 
     buildTypes {

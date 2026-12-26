@@ -4,15 +4,17 @@ project(video_player_android)
 # ---- Shared first-party libraries (T30): ONE checkout of each, next to the apps, never a per-app copy.
 # Siblings of this repository: src_VkCanvasLbLaw, src_VulkanFontEngine, src_VkCompute.
 # Override any of them with -DVK_CANVAS_DIR=... -DFONT_ENGINE_DIR=... -DVKC_DIR=...
-get_filename_component(MINERVARR_ROOT "${CMAKE_CURRENT_LIST_DIR}/../.." ABSOLUTE)
+get_filename_component(MINERVARR_ROOT "${CMAKE_CURRENT_LIST_DIR}/.." ABSOLUTE)
 set(VK_CANVAS_DIR   "${MINERVARR_ROOT}/src_VkCanvasLbLaw"   CACHE PATH "src_VkCanvasLbLaw checkout (shared)")
 set(FONT_ENGINE_DIR "${MINERVARR_ROOT}/src_VulkanFontEngine" CACHE PATH "src_VulkanFontEngine checkout (shared)")
 set(VKC_DIR         "${MINERVARR_ROOT}/src_VkCompute"         CACHE PATH "src_VkCompute checkout (shared, optional)")
 
 # Reached from app/build.gradle's externalNativeBuild.cmake.path. This is a
-# SEPARATE top-level project from the repo root's CMakeLists.txt, which builds
-# only core/ and its desktop tests — see the note at the top of that file.
-set(REPO_ROOT ${CMAKE_CURRENT_SOURCE_DIR}/..)
+# SEPARATE top-level project from src_VideoPlayer/CMakeLists.txt, which builds
+# only video_core (and the optional desktop player).
+# The essential, shared code (video_core, the GUI, the audio engine) is the
+# submodule src_VideoPlayer of THIS repository.
+set(REPO_ROOT ${CMAKE_CURRENT_SOURCE_DIR}/src_VideoPlayer)
 set(NATIVE_APP_GLUE ${ANDROID_NDK}/sources/android/native_app_glue)
 
 # ---------------------------------------------------------------------------
@@ -21,7 +23,7 @@ set(NATIVE_APP_GLUE ${ANDROID_NDK}/sources/android/native_app_glue)
 
 # audio_engine — for FLAC. Linked as a C++ target directly; this app's native
 # code is C++ throughout, so there is no JNI language boundary to cross.
-add_subdirectory(${REPO_ROOT}/framework/audio_engine ${CMAKE_BINARY_DIR}/audio_engine)
+add_subdirectory(${REPO_ROOT}/src_AudioEngine ${CMAKE_BINARY_DIR}/audio_engine)
 
 # The font engine is its own submodule (framework/vulkan_font_engine), no longer nested in
 # vk_canvas; vk_canvas finds it through FONT_ENGINE_DIR (cmake/VceFontEngine.cmake).
@@ -38,13 +40,13 @@ set(APP_SHELL_NATIVE_APP_GLUE_DIR ${NATIVE_APP_GLUE} CACHE PATH "" FORCE)
 # app_shell's ui_metrics.cc includes ui_min_text_size.gen.h, normally emitted by
 # a host tool run over the app's own font files. This app ships none yet — see
 # generated/ui_min_text_size.gen.h for the stand-in and when it goes away.
-set(APP_SHELL_EXTRA_INCLUDE ${CMAKE_CURRENT_SOURCE_DIR}/generated)
+set(APP_SHELL_EXTRA_INCLUDE ${REPO_ROOT}/generated)
 add_subdirectory(${VK_CANVAS_DIR}/app_shell ${CMAKE_BINARY_DIR}/app_shell)
-target_include_directories(app_shell PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/generated)
+target_include_directories(app_shell PUBLIC ${REPO_ROOT}/generated)
 
 # video_core — the Matroska reader, the clock, the state machine. Unmodified,
 # and with no Android-specific branch anywhere in it. That is the point.
-add_subdirectory(${REPO_ROOT}/core ${CMAKE_BINARY_DIR}/video_core)
+add_subdirectory(${REPO_ROOT} ${CMAKE_BINARY_DIR}/video_core)
 
 # ---------------------------------------------------------------------------
 # Shaders -> app/src/main/assets/shaders/, so AGP packages them into the APK.
@@ -100,8 +102,8 @@ target_include_directories(video_player_android PRIVATE
     ${REPO_ROOT}/gui/src
     ${CMAKE_CURRENT_LIST_DIR}/platform
     # ae_aaudio's AAudioSink is included by path from platform/android/audio/.
-    ${REPO_ROOT}/framework/audio_engine
-    ${CMAKE_CURRENT_SOURCE_DIR}/generated)
+    ${REPO_ROOT}/src_AudioEngine
+    ${REPO_ROOT}/generated)
 
 target_link_libraries(video_player_android
     app_shell
