@@ -2,13 +2,13 @@ cmake_minimum_required(VERSION 3.22.1)
 project(video_player_android)
 
 # ---- Bundled first-party libraries: submodules of src_VideoPlayer (this repo contains it as a submodule).
-# src_VkCanvasLbLaw brings src_VulkanFontEngine as its own submodule; src_VkCompute is not used.
+# src_VulkanCanvas brings src_VulkanFontEngine as its own submodule; src_VulkanCompute is not used.
 # Fetch with: git submodule update --init --recursive
 # Override with -DVK_CANVAS_DIR=... -DFONT_ENGINE_DIR=...
-set(VK_CANVAS_DIR   "${CMAKE_CURRENT_LIST_DIR}/src_VideoPlayer/src_VkCanvasLbLaw" CACHE PATH "src_VkCanvasLbLaw (bundled submodule)")
-set(FONT_ENGINE_DIR "${VK_CANVAS_DIR}/src_VulkanFontEngine" CACHE PATH "src_VulkanFontEngine (bundled inside src_VkCanvasLbLaw)")
+set(VK_CANVAS_DIR   "${CMAKE_CURRENT_LIST_DIR}/src_VideoPlayer/src_VulkanCanvas" CACHE PATH "src_VulkanCanvas (bundled submodule)")
+set(FONT_ENGINE_DIR "${VK_CANVAS_DIR}/src_VulkanFontEngine" CACHE PATH "src_VulkanFontEngine (bundled inside src_VulkanCanvas)")
 # Android platform glue lives in THIS repository (glue/android), not in the essential engine.
-set(VP_ANDROID_GLUE_DIR "${CMAKE_CURRENT_LIST_DIR}/glue/android" CACHE PATH "Android glue (copy of test_VkCanvasLbLaw/glue/android)")
+set(VP_ANDROID_GLUE_DIR "${CMAKE_CURRENT_LIST_DIR}/glue/android" CACHE PATH "Android glue (copy of test_VulkanCanvas/glue/android)")
 
 # Reached from app/build.gradle's externalNativeBuild.cmake.path. This is a
 # SEPARATE top-level project from src_VideoPlayer/CMakeLists.txt, which builds
@@ -138,5 +138,5 @@ if(VP_STATS)
 endif()
 
 # Keep the glue's NativeActivity entry point alive against linker GC (the same
-# rule glue/android of test_VkCanvasLbLaw documents).
+# rule glue/android of test_VulkanCanvas documents).
 target_link_options(video_player_android PRIVATE -u ANativeActivity_onCreate)
